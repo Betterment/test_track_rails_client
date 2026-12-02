@@ -110,5 +110,30 @@ RSpec.describe TestTrack::Identity do
         expect(subject.test_track_identifier_value).to eq 1234
       end
     end
+
+    context "with a subclass" do
+      subject { Class.new(Clown).new(id: 5678) }
+
+      it "inherits the configured identifier" do
+        expect(subject.test_track_identifier_type).to eq "clown_id"
+        expect(subject.test_track_identifier_value).to eq 5678
+      end
+    end
+
+    context "with an overriding method" do
+      subject { overriding_clown.new(id: 1234) }
+
+      let(:overriding_clown) do
+        Class.new(Clown) do
+          def test_track_identifier_value
+            "#{super}-override"
+          end
+        end
+      end
+
+      it "can call super" do
+        expect(subject.test_track_identifier_value).to eq "1234-override"
+      end
+    end
   end
 end
