@@ -12,11 +12,11 @@ module TestTrack::Identity
   end
 
   def test_track_identifier_type
-    self.class._test_track_identifier.first
+    test_track_identifier_config.first
   end
 
   def test_track_identifier_value
-    send(self.class._test_track_identifier.last)
+    send(test_track_identifier_config.last)
   end
 
   def test_track_ab(*args)
@@ -50,5 +50,11 @@ module TestTrack::Identity
     locator.with_session do |session|
       session.log_in! self, opts
     end
+  end
+
+  private
+
+  def test_track_identifier_config
+    self.class._test_track_identifier || raise("#{self.class} includes TestTrack::Identity but did not call test_track_identifier")
   end
 end

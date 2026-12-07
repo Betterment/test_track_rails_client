@@ -135,5 +135,18 @@ RSpec.describe TestTrack::Identity do
         expect(subject.test_track_identifier_value).to eq "1234-override"
       end
     end
+
+    context "without calling the macro" do
+      subject { unconfigured_class.new }
+
+      let(:unconfigured_class) do
+        stub_const("UnconfiguredIdentity", Class.new { include TestTrack::Identity })
+      end
+
+      it "raises an error naming the missing macro" do
+        expect { subject.test_track_identifier_type }
+          .to raise_error("UnconfiguredIdentity includes TestTrack::Identity but did not call test_track_identifier")
+      end
+    end
   end
 end
