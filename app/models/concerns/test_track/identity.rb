@@ -4,11 +4,8 @@ module TestTrack::Identity
   module ClassMethods
     def test_track_identifier(identifier_type, identifier_value_method)
       config = [identifier_type, identifier_value_method].freeze
-      config_module = Module.new do
-        define_method(:test_track_identifier_config) { config }
-        private :test_track_identifier_config
-      end
-      include config_module
+      define_method(:test_track_identifier_config) { config }
+      private :test_track_identifier_config
     end
   end
 
@@ -56,6 +53,6 @@ module TestTrack::Identity
   private
 
   def test_track_identifier_config
-    raise "#{self.class} includes TestTrack::Identity but did not call test_track_identifier"
+    raise("#{self.class} includes TestTrack::Identity but did not call test_track_identifier")
   end
 end
