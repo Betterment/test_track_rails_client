@@ -1,13 +1,11 @@
 module TestTrack::Identity
   extend ActiveSupport::Concern
 
-  included do
-    class_attribute :_test_track_identifier, instance_accessor: false
-  end
-
   module ClassMethods
     def test_track_identifier(identifier_type, identifier_value_method)
-      self._test_track_identifier = [identifier_type, identifier_value_method].freeze
+      config = [identifier_type, identifier_value_method].freeze
+      define_method(:test_track_identifier_config) { config }
+      private :test_track_identifier_config
     end
   end
 
@@ -55,6 +53,6 @@ module TestTrack::Identity
   private
 
   def test_track_identifier_config
-    self.class._test_track_identifier || raise("#{self.class} includes TestTrack::Identity but did not call test_track_identifier")
+    raise("#{self.class} includes TestTrack::Identity but did not call test_track_identifier")
   end
 end

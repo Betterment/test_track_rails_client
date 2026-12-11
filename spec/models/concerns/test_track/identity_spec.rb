@@ -111,6 +111,22 @@ RSpec.describe TestTrack::Identity do
       end
     end
 
+    context "with a plain module" do
+      let(:identity_module) do
+        Module.new do
+          include TestTrack::Identity
+          test_track_identifier :user_id, :id
+        end
+      end
+
+      it "uses the module's identifier on the including class" do
+        user = Struct.new(:id).include(identity_module).new(42)
+
+        expect(user.test_track_identifier_type).to eq :user_id
+        expect(user.test_track_identifier_value).to eq 42
+      end
+    end
+
     context "with a subclass" do
       subject { Class.new(Clown).new(id: 5678) }
 
