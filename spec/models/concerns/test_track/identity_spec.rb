@@ -110,5 +110,64 @@ RSpec.describe TestTrack::Identity do
         expect(subject.test_track_identifier_value).to eq 1234
       end
     end
+
+    context "with a subclass" do
+      subject { Class.new(Clown).new(id: 5678) }
+
+      it "inherits the configured identifier" do
+        expect(subject.test_track_identifier_type).to eq "clown_id"
+        expect(subject.test_track_identifier_value).to eq 5678
+      end
+    end
+
+    context "with an overriding method" do
+      subject { overriding_clown.new(id: 1234) }
+
+      let(:overriding_clown) do
+        Class.new(Clown) do
+          def test_track_identifier_value
+            "#{super}-override"
+          end
+        end
+      end
+
+      it "can call super" do
+        expect(subject.test_track_identifier_value).to eq "1234-override"
+      end
+    end
+
+    context "with a plain module that wraps the identity" do
+      subject { wrapped_class.new(5678) }
+
+      let(:wrapper) do
+        Module.new do
+          include TestTrack::Identity
+          test_track_identifier "user_id", :test_track_user_id
+        end
+      end
+
+      let(:wrapped_class) do
+        shared_identity = wrapper
+        Struct.new(:test_track_user_id) { include shared_identity }
+      end
+
+      it "uses the wrapper's identifier" do
+        expect(subject.test_track_identifier_type).to eq "user_id"
+        expect(subject.test_track_identifier_value).to eq 5678
+      end
+    end
+
+    context "without calling the macro" do
+      subject { unconfigured_class.new }
+
+      let(:unconfigured_class) do
+        stub_const("UnconfiguredIdentity", Class.new { include TestTrack::Identity })
+      end
+
+      it "raises an error naming the missing macro" do
+        expect { subject.test_track_identifier_type }
+          .to raise_error("UnconfiguredIdentity includes TestTrack::Identity but did not call test_track_identifier")
+      end
+    end
   end
 end

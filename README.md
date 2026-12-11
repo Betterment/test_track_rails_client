@@ -390,6 +390,12 @@ def notify(message)
 
 ## Upgrading
 
+### From 8.7 to 8.8
+
+* Including `TestTrack::Identity` exposes its public methods even if you do not
+  call `test_track_identifier`. Do not use `respond_to?(:test_track_ab)` to
+  check whether an identifier is configured.
+
 ### From 5.0 to 6.0
 
 * The offline split registry (used in tests, etc) will now favor variants with
