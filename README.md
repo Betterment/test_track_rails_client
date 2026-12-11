@@ -390,25 +390,6 @@ def notify(message)
 
 ## Upgrading
 
-### From 8.7 to 8.8
-
-* `TestTrack::Identity` can only be included in a class or in another
-  `ActiveSupport::Concern`. A plain module that includes it now raises
-  `NoMethodError` when it loads. If you share an identity through a wrapper
-  module, make the wrapper a Concern and call `test_track_identifier` in its
-  `included` block:
-
-  ```ruby
-  module SharedTestTrackIdentity
-    extend ActiveSupport::Concern
-    include TestTrack::Identity
-
-    included do
-      test_track_identifier :user_id, :test_track_user_id
-    end
-  end
-  ```
-
 ### From 5.0 to 6.0
 
 * The offline split registry (used in tests, etc) will now favor variants with
